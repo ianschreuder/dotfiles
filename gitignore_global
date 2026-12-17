@@ -1,0 +1,21 @@
+# Ignored in every repository on this machine (core.excludesfile in gitconfig).
+# Only things that belong to the machine or the person, never to a project.
+
+# macOS
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# Compiled Python files
+*.pyc
+__pycache__/
+
+# Syncthing folder markers and its copies of old file versions
+.stfolder/
+.stversions/
+
+# Claude Code's per-person files. What a project shares with the team
+# (CLAUDE.md, AGENTS.md, .claude/settings.json) stays tracked.
+.claude/settings.local.json
+CLAUDE.local.md
