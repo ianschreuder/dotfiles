@@ -1,13 +1,30 @@
-# Add `~/bin` to the `$PATH`
-export PATH="$HOME/bin:$PATH"
+# ~/.bash_profile: bash login shells. Linked from the dotfiles repo by
+# install.sh. zsh is the everyday shell; this keeps `bash -l` and anything
+# that launches bash on the same PATH, aliases and functions.
 
-# Load the shell dotfiles, and then some:
-# * ~/.path can be used to extend `$PATH`.
-# * ~/.extra can be used for other settings you don’t want to commit.
-for file in ~/.{path,bash_prompt,exports,aliases,functions,extra}; do
+# The following lines were added by Docker Desktop to add commands to your PATH.
+export PATH="$PATH:/Users/ian/.docker/bin"
+# End of Docker Desktop section.
+
+# Set PATH, MANPATH, etc., for Homebrew: Apple Silicon first, then Intel.
+if [ -x /opt/homebrew/bin/brew ]; then
+	eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [ -x /usr/local/bin/brew ]; then
+	eval "$(/usr/local/bin/brew shellenv)"
+fi
+
+# Load the shared shell files. ~/.extra is for settings and secrets that stay
+# out of the repo.
+for file in ~/.{exports,aliases,functions,extra}; do
+	# shellcheck source=/dev/null
 	[ -r "$file" ] && [ -f "$file" ] && source "$file"
 done
 unset file
+
+# Larger history, without consecutive duplicates
+export HISTSIZE=32768
+export HISTFILESIZE=$HISTSIZE
+export HISTCONTROL=ignoredups
 
 # Case-insensitive globbing (used in pathname expansion)
 shopt -s nocaseglob
@@ -24,17 +41,7 @@ shopt -s cdspell
 for option in autocd globstar; do
 	shopt -s "$option" 2> /dev/null
 done
+unset option
 
 # Add tab completion for SSH hostnames based on ~/.ssh/config, ignoring wildcards
 [ -e "$HOME/.ssh/config" ] && complete -o "default" -o "nospace" -W "$(grep "^Host" ~/.ssh/config | grep -v "[?*]" | cut -d " " -f2 | tr ' ' '\n')" scp sftp ssh
-
-# Add tab completion for `defaults read|write NSGlobalDomain`
-# You could just use `-g` instead, but I like being explicit
-complete -W "NSGlobalDomain" defaults
-
-# Add `killall` tab completion for common apps
-complete -o "nospace" -W "Contacts Calendar Dock Finder Mail Safari iTunes SystemUIServer Terminal Twitter" killall
-
-# If possible, add tab completion for many more commands
-[ -f /etc/bash_completion ] && source /etc/bash_completion
-

@@ -277,8 +277,14 @@ setup_homebrew() {
 		say "  would run brew bundle install --no-upgrade --file=$(tilde "$DOTFILES/Brewfile")"
 	else
 		# --no-upgrade: install what is missing and leave upgrades to `brew upgrade`.
-		brew bundle install --no-upgrade --file="$DOTFILES/Brewfile" ||
+		if brew bundle install --no-upgrade --file="$DOTFILES/Brewfile"; then
+			:
+		elif [ -t 0 ]; then
 			fail "brew bundle reported errors: see its output above"
+		else
+			# Some casks need sudo, which cannot ask for a password here.
+			fail "brew bundle reported errors: if sudo could not ask for a password, run ./install.sh again from a terminal"
+		fi
 	fi
 }
 

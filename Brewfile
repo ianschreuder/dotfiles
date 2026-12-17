@@ -1,8 +1,10 @@
 # Packages for a new Mac. Applied by ./install.sh, or directly with:
 #   brew bundle install --file=Brewfile
 #
-# An app that was already installed by hand (Docker, VS Code, ChatGPT) is
-# adopted by Homebrew, not installed a second time.
+# The three apps are installed only where they are missing. One that is already
+# in /Applications is left alone: for Homebrew to take it over it has to
+# rewrite the app bundle, which needs sudo and which macOS blocks, and these
+# apps update themselves anyway.
 #
 # Claude Code is not here on purpose: install.sh uses Anthropic's installer,
 # which keeps the binary up to date without `brew upgrade`.
@@ -24,14 +26,15 @@ brew "uv"           # uvx, Python tools and virtualenvs
 brew "asdf"         # per-project versions; its shims go first on PATH (exports)
 
 # Docker
-cask "docker-desktop"   # engine, compose, kubectl, `docker model`, `docker mcp`, `docker agent`
+# Docker Desktop: engine, compose, kubectl, `docker model`, `docker mcp`, `docker agent`
+cask "docker-desktop" unless File.exist?("/Applications/Docker.app")
 brew "lazydocker"       # terminal UI for containers and their logs
 brew "dive"             # see what each image layer adds
 brew "hadolint"         # Dockerfile linter
 
 # AI apps
-cask "chatgpt"
-cask "visual-studio-code"
+cask "chatgpt" unless File.exist?("/Applications/ChatGPT.app")
+cask "visual-studio-code" unless File.exist?("/Applications/Visual Studio Code.app")
 
 # Cloud and data, used by aliases and exports
 brew "awscli"       # the AWS_PROFILE aliases

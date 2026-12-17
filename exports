@@ -1,25 +1,44 @@
-# Make vim the default editor
+# Environment shared by zsh and bash: sourced by ~/.zshrc and ~/.bash_profile.
+# Keep it plain sh, with no zsh-only or bash-only syntax.
+# Secrets and API keys do not go here: put them in ~/.extra, which is not in
+# the repo.
+
+# PATH. Each directory is added once, and only if it exists, so opening a
+# shell inside a shell does not grow PATH. The last one added is searched first.
+_path_prepend() {
+	[ -d "$1" ] || return 0
+	case ":$PATH:" in
+		*":$1:"*) ;;
+		*) PATH="$1:$PATH" ;;
+	esac
+}
+_path_prepend "$HOME/bin"
+_path_prepend "$HOME/.local/bin"                                 # claude, and tools installed by uv
+_path_prepend "${ASDF_DATA_DIR:-$HOME/.asdf}/shims"              # asdf versions win over Homebrew's
+_path_prepend "${HOMEBREW_PREFIX:-/opt/homebrew}/opt/libpq/bin"  # psql, pg_dump
+# Carried over from the hand-edited ~/.zshrc that install.sh replaces with a
+# link. Both do nothing on a Mac without the SDK or the app.
+_path_prepend "/Applications/Buzz.app/Contents/MacOS"
+if [ -d "$HOME/Library/Android/sdk" ]; then
+	export ANDROID_HOME="$HOME/Library/Android/sdk"
+	PATH="$PATH:$ANDROID_HOME/platform-tools"
+fi
+unset -f _path_prepend
+export PATH
+
 export EDITOR="vim"
 
-# Larger bash history (allow 32³ entries; default is 500)
-export HISTSIZE=32768
-export HISTFILESIZE=$HISTSIZE
-export HISTCONTROL=ignoredups
-# Make some commands not show up in history
-export HISTIGNORE="ls:cd:cd -:pwd:exit:date:* --help"
+# A UTF-8 locale, unless the terminal already chose one.
+export LANG="${LANG:-en_US.UTF-8}"
 
-# Prefer US English and use UTF-8
-export LANG="en_US"
-export LC_ALL="en_US.UTF-8"
-
-# Highlight section titles in manual pages
-export LESS_TERMCAP_md="$ORANGE"
-
-# Don’t clear the screen after quitting a manual page
+# Don't clear the screen after quitting a manual page
 export MANPAGER="less -X"
 
-# Always enable colored `grep` output
-export GREP_OPTIONS="--color=auto"
+# Stop macOS tar and cp from adding ._ resource-fork files
+export COPYFILE_DISABLE=true
 
-# Link Homebrew casks in `/Applications` rather than `~/Applications`
-export HOMEBREW_CASK_OPTS="--appdir=/Applications"
+export PGDATABASE=postgres
+
+# No "What's next" adverts after docker commands. They are noise in a terminal
+# and worse in the output a coding agent has to read.
+export DOCKER_CLI_HINTS=false
